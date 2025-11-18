@@ -1,0 +1,72 @@
+Este proyecto implementa un sistema para monitorear y actualizar el estado de una sala utilizando una placa Arduino UNO R4 WiFi 
+
+El estado de la sala puede ser modificado localmente a través de un botón físico y se reporta automáticamente a un broker MQTT.
+
+ Componentes Requeridos
+
+Placa de Desarrollo: Arduino UNO R4 WiFi 
+Pantalla:LCD 16x2 
+LEDs Indicadores:LED Verde, LED Amarillo, LED Rojo 
+Actuador:Botón pulsador 
+
+Conexciones del Arduino 
+Componente  | Pin del Arduino | Propósito en el Código| 
+LCD RS      | 12              | Control de LCD
+LCD EN      | 11              | Habilitar LCD
+LCD D4-D7   | 5, 4, 3, 2      | Datos de LCD
+LED Verde   | 8               | Estado 0: Libre
+LED Amarillo| 9               | Estado 1: Reservada
+LED Rojo    | 10              | Estado 2: Ocupada
+Botón       | 7               | BOTON_PIN
+
+
+Configuraciones y Dependencias
+
+Librerías de Arduino
+
+El proyecto utiliza las siguientes librerías que deben ser instaladas en tu IDE de Arduino:
+
+* `WiFiS3`
+* `ArduinoMqttClient`
+* `LiquidCrystal`
+* `NTPClient`
+* `WiFiUdp`
+
+Configuración de Conexión
+
+Antes de compilar, debes modificar las siguientes constantes en el código fuente para adaptarlas a tu red y broker MQTT.
+
+| Variable       | Descripción 
+| `ssid`         | Nombre de la red WiFi. 
+| `password`     |Contraseña de la red WiFi. 
+| `mqtt_broker`  | Dirección del broker EMQX. 
+| `mqtt_port`    | Puerto seguro para MQTT (TLS/SSL). 
+| `mqtt_username`| Nombre de usuario para el broker. 
+| `mqtt_password`| Contraseña del usuario. 
+| `mqtt_topic`   | Tópico de publicación. 
+
+Funcionamiento
+
+El sistema opera con tres estados principales que son reportados y visualizados:
+
+| Estado | LED Encendido | Descripción |
+| :--- | :--- | :--- |
+| **0** | **Verde** | **LIBRE** |
+| **1** | **Amarillo** | **RESERVADA** |
+| **2** | **Rojo** | **OCUPADA** |
+
+Cambio de Estado
+
+ Al presionar el Botón , el estado de la sala cambia cíclicamente de 0 -> 1 -> 2 -> 0.
+
+Reporte MQTT
+
+ Cada cambio de estado y periódicamente (cada 5 segundos), se publica un mensaje JSON al broker MQTT.
+Ejemplo de Mensaje Publicado:
+    ```json
+    {
+      "deviceId":"SALA-205",
+      "status":"libre",
+      "timestamp": 123456
+    }
+    ```
